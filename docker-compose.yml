@@ -1,0 +1,69 @@
+version: "3.8"
+
+services:
+  db:
+    image: ankane/pgvector:latest
+    container_name: aa_hp_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-student}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secure_password}
+      POSTGRES_DB: ${POSTGRES_DB:-academic_helper}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./postgres/init-db:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5432:5432"
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: aa_hp_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@admin.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+
+  redis:
+    image: redis:7-alpine
+    container_name: aa_hp_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  n8n:
+    build: ./n8n
+    container_name: aa_hp_n8n
+    restart: unless-stopped
+    environment:
+      - GENERIC_TIMEZONE=UTC
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_USER:-n8nuser}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_PASS:-n8npass}
+    ports:
+      - "5678:5678"
+    depends_on:
+      - redis
+      - db
+    volumes:
+      - ./n8n_data:/home/node/.n8n
+  backend:
+    build: ./backend
+    container_name: aa_hp_backend
+    restart: on-failure
+    depends_on:
+      - db
+      - redis
+      - n8n
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+
+volumes:
+  db_data:

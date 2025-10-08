@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.eggs/
+.pytest_cache/
+.cache/
+.pyre/
+
+# Virtual environments
+venv/
+.env
+.env.*
+backend/.venv/
+
+# Docker and runtime data
+n8n_data/
+db_data/
+postgres/init-db/
+/uploads/
+*.log
+
+# Node
+node_modules/
+
+# IDEs and editors
+.vscode/
+.idea/
+.DS_Store
+
+# Coverage
+.coverage
+htmlcov/
